@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>You're Not Alone - لست وحدك</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --primary-light: #ECEBFF;
+            --secondary: #FF6584;
+            --bg-color: #F9FAFC;
+            --surface: #FFFFFF;
+            --text-dark: #2D3436;
+            --text-light: #636E72;
+            --success: #00B894;
+            --warning: #FDCB6E;
+            --danger: #FF7675;
+            --radius: 16px;
+            --shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Animations --- */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes breathe { 0% { transform: scale(1); } 50% { transform: scale(1.5); } 100% { transform: scale(1); } }
+
+        /* --- Common UI --- */
+        .screen {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto;
+            padding-bottom: 90px; /* More space for 5 nav items */
+        }
+
+        .screen.active { display: flex; animation: fadeIn 0.3s ease-out; }
+
+        .btn {
+            background: var(--primary); color: white; border: none; padding: 12px 20px;
+            border-radius: var(--radius); font-family: inherit; font-weight: bold;
+            font-size: 0.95rem; cursor: pointer; width: 100%; transition: transform 0.1s;
+            box-shadow: 0 4px 10px rgba(108, 99, 255, 0.3); text-decoration: none;
+            display: inline-block; text-align: center;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); box-shadow: none; }
+        .btn-danger { background: var(--danger); box-shadow: 0 4px 10px rgba(255, 118, 117, 0.3); }
+        .btn-telegram { background: #0088cc; box-shadow: 0 4px 10px rgba(0, 136, 204, 0.3); }
+        .btn-sm { padding: 6px 12px; font-size: 0.85rem; width: auto; }
+
+        .card {
+            background: var(--surface); border-radius: var(--radius); padding: 20px;
+            box-shadow: var(--shadow); margin-bottom: 16px;
+        }
+
+        h1, h2, h3 { margin-bottom: 12px; font-weight: 700; color: var(--text-dark); }
+        p { line-height: 1.6; color: var(--text-light); margin-bottom: 12px; font-size: 0.95rem; }
+
+        .input-group { margin-bottom: 15px; text-align: right; }
+        .input-group label { display: block; margin-bottom: 5px; font-size: 0.9rem; font-weight: bold; }
+        .input-field {
+            width: 100%; padding: 12px; border: 2px solid #eee; border-radius: var(--radius);
+            font-family: inherit; font-size: 1rem; transition: border-color 0.3s;
+        }
+        .input-field:focus { outline: none; border-color: var(--primary); }
+
+        /* --- Auth Screen --- */
+        #auth-screen { justify-content: center; align-items: center; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); z-index: 200; position: absolute; width: 100%; height: 100%; top: 0; left: 0; }
+        .auth-container { width: 100%; max-width: 350px; }
+        .switch-auth { text-align: center; margin-top: 15px; font-size: 0.9rem; }
+        .switch-auth span { color: var(--primary); font-weight: bold; cursor: pointer; }
+
+        /* --- Onboarding / Mood --- */
+        #onboarding-screen { justify-content: center; align-items: center; text-align: center; z-index: 100; }
+        .mood-selector { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; margin-bottom: 30px; }
+        .mood-btn {
+            background: rgba(255,255,255,0.5); border: 2px solid #ddd; border-radius: 50%;
+            width: 70px; height: 70px; font-size: 2rem; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.2s;
+        }
+        .mood-btn.selected, .mood-btn:active { background: white; transform: scale(1.1); border-color: var(--primary); }
+
+        /* --- Navigation --- */
+        .nav-bar {
+            position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
+            display: flex; justify-content: space-around; padding: 8px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 50;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 0.7rem; color: var(--text-light); cursor: pointer; background: none; border: none; flex: 1; }
+        .nav-item.active { color: var(--primary); font-weight: bold; }
+        .nav-icon { font-size: 1.3rem; margin-bottom: 4px; }
+
+        /* --- Features Styles --- */
+        .quote-card { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); color: #444; border: none; }
+        
+        .vent-input-area { width: 100%; min-height: 150px; border: 2px solid #eee; border-radius: var(--radius); padding: 15px; font-family: inherit; font-size: 1rem; resize: none; margin-bottom: 15px; }
+        .vent-input-area:focus { outline: none; border-color: var(--primary); }
+        .ai-response { background: var(--primary-light); border-right: 4px solid var(--primary); padding: 15px; border-radius: 8px; margin-top: 20px; display: none; }
+        .ai-response h4 { color: var(--primary); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        
+        .breathing-circle-container { display: flex; justify-content: center; align-items: center; height: 250px; position: relative; }
+        .breathing-circle { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #a29bfe, #6c63ff); box-shadow: 0 0 30px rgba(108, 99, 255, 0.4); display: flex; justify-content: center; align-items: center; color: white; font-size: 1.2rem; font-weight: bold; }
+        
+        /* Community Feed */
+        .feed-item { border-bottom: 1px solid #f0f0f0; padding-bottom: 15px; margin-bottom: 15px; }
+        .feed-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .feed-user { font-weight: bold; font-size: 0.9rem; color: var(--text-light); }
+        .feed-time { font-size: 0.75rem; color: #ccc; }
+        .feed-actions { display: flex; gap: 15px; margin-top: 10px; color: var(--text-light); font-size: 0.85rem; }
+        .feed-action span { margin-left: 5px; cursor: pointer; }
+        
+        /* Profile Stats */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .stat-box { background: var(--primary-light); padding: 15px; border-radius: var(--radius); text-align: center; }
+        .stat-number { font-size: 1.8rem; font-weight: bold; color: var(--primary); display: block; }
+        .stat-label { font-size: 0.8rem; color: var(--text-light); }
+
+        /* --- Toast --- */
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 10px 20px; border-radius: 30px; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 300; }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Login / Signup Screen -->
+    <div id="auth-screen" class="screen active">
+        <div class="auth-container">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h1 style="color: var(--primary);">You're Not Alone</h1>
+                <p>مساحتك الآمنة للدعم النفسي</p>
+            </div>
+            <div id="login-form">
+                <div class="card">
+                    <h2 style="text-align: center;">تسجيل الدخول</h2>
+                    <div class="input-group">
+                        <label>اسم المستخدم</label>
+                        <input type="text" id="login-user" class="input-field" placeholder="أدخل اسم المستخدم">
+                    </div>
+                    <div class="input-group">
+                        <label>كلمة المرور</label>
+                        <input type="password" id="login-pass" class="input-field" placeholder="••••••••">
+                    </div>
+                    <button class="btn" onclick="handleLogin()">دخول</button>
+                </div>
+                <div class="switch-auth">ليس لديك حساب؟ <span onclick="toggleAuthMode()">أنشئ حساب جديد</span></div>
+            </div>
+            <div id="signup-form" style="display: none;">
+                <div class="card">
+                    <h2 style="text-align: center;">إنشاء حساب جديد</h2>
+                    <div class="input-group">
+                        <label>اسم المستخدم</label>
+                        <input type="text" id="reg-user" class="input-field" placeholder="اختر اسماً مستعاراً">
+                    </div>
+                    <div class="input-group">
+                        <label>كلمة المرور</label>
+                        <input type="password" id="reg-pass" class="input-field" placeholder="••••••••">
+                    </div>
+                    <button class="btn" onclick="handleRegister()">إنشاء الحساب</button>
+                </div>
+                <div class="switch-auth">لديك حساب بالفعل؟ <span onclick="toggleAuthMode()">سجل دخول</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Onboarding / Mood Check -->
+    <div id="onboarding-screen" class="screen">
+        <h1 id="welcome-msg">مرحباً بك</h1>
+        <p>كيف تشعر اليوم؟</p>
+        <div class="mood-selector">
+            <button class="mood-btn" onclick="selectMood('sad')" data-mood="sad">😞</button>
+            <button class="mood-btn" onclick="selectMood('anxious')" data-mood="anxious">😟</button>
+            <button class="mood-btn" onclick="selectMood('neutral')" data-mood="neutral">😐</button>
+            <button class="mood-btn" onclick="selectMood('happy')" data-mood="happy">😊</button>
+        </div>
+        <button class="btn" id="start-app-btn" onclick="finishOnboarding()" disabled>ابدأ الاستخدام</button>
+    </div>
+
+    <!-- 3. Main App Container -->
+    <div id="app-container" style="display: none; height: 100%; flex-direction: column;">
+        
+        <!-- Home / Venting -->
+        <div id="home-screen" class="screen active">
+            <!-- Daily Quote -->
+            <div class="card quote-card">
+                <p style="color: #555; font-weight: bold; font-style: italic; font-size: 1.1rem;" id="daily-quote">"الجروح تلتئم، لكن لا يجب أن ننسى الدرس الذي علمنا إياه الألم."</p>
+                <div style="text-align: left; font-size: 0.8rem; margin-top: 10px; opacity: 0.8;">— اقتباس اليوم</div>
+            </div>
+
+            <div class="card" style="background: linear-gradient(135deg, var(--primary), #8e86ff); color: white;">
+                <h2 id="greeting">أهلاً بك</h2>
+                <p style="color: rgba(255,255,255,0.9);">مساحتك الآمنة للفضفضة.</p>
+            </div>
+
+            <div class="card">
+                <h3>💭 فضفضة ذكية</h3>
+                <p style="font-size: 0.9rem;">اكتب ما يخطر ببالك.</p>
+                <textarea id="vent-input" class="vent-input-area" placeholder="مثال: حاسس حالي فاشل النهاردة..."></textarea>
+                <button class="btn" onclick="analyzeVent()">أرسل لي</button>
+                <div id="ai-response" class="ai-response"></div>
+            </div>
+        </div>
+
+        <!-- Tools -->
+        <div id="tools-screen" class="screen">
+            <h2>أدوات الهدوء</h2>
+            <div class="card">
+                <h3>🫁 تنفس بعمق</h3>
+                <div class="breathing-circle-container">
+                    <div class="breathing-circle" id="breath-circle">استعد</div>
+                </div>
+                <div class="breathing-instructions" id="breath-text" style="text-align: center; font-weight: bold; color: var(--primary); height: 30px;">اضغط للبدء</div>
+                <button class="btn btn-sm" style="margin-top: 15px;" onclick="toggleBreathing()">ابدء / توقف</button>
+            </div>
+            <div class="card">
+                <h3>🎧 تأمل موجه (نصي)</h3>
+                <p>اقفل عينيك وتخيل أنك على شاطئ هادئ. استمع لصوت الأمواج...</p>
+                <button class="btn btn-outline btn-sm">قراءة الدليل الكامل</button>
+            </div>
+            <div class="card">
+                <h3>📝 الامتنان</h3>
+                <input type="text" id="gratitude-input" class="input-field" placeholder="أنا ممتن لـ...">
+                <button class="btn btn-outline btn-sm" style="margin-top: 10px;" onclick="saveGratitude()">حفظ</button>
+            </div>
+        </div>
+
+        <!-- Community (New Feature) -->
+        <div id="community-screen" class="screen">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2>🌍 مجتمعنا</h2>
+                <button class="btn btn-sm btn-outline">شارك</button>
+            </div>
+            <p style="margin-bottom: 20px;">انضم لآلاف الأشخاص الذين يشعرون مثلك.</p>
+            
+            <div id="feed-container">
+                <!-- Simulated Posts -->
+                <div class="card">
+                    <div class="feed-item">
+                        <div class="feed-header">
+                            <span class="feed-user">مجهول 1</span>
+                            <span class="feed-time">منذ ساعة</span>
+                        </div>
+                        <p>كنت حاسس إني وحيد بالحياة، بس اكتشفت إن كتير ناس بيعانو من نفس الشيء. شكراً لهذا التطبيق.</p>
+                        <div class="feed-actions">
+                            <div class="feed-action" style="color: var(--secondary);">❤️ <span>12</span></div>
+                            <div class="feed-action">💬 تعليق</div>
+                        </div>
+                    </div>
+                    <div class="feed-item" style="border:none; padding-bottom:0; margin-bottom:0;">
+                        <div class="feed-header">
+                            <span class="feed-user">مجهول 2</span>
+                            <span class="feed-time">منذ 3 ساعات</span>
+                        </div>
+                        <p>اليوم صعب علي... بس حاولت أعمل تمرين التنفس وفعلاً حسست بفرق بسيط.</p>
+                        <div class="feed-actions">
+                            <div class="feed-action" style="color: var(--secondary);">❤️ <span>8</span></div>
+                            <div class="feed-action">💬 تعليق</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Journal -->
+        <div id="journal-screen" class="screen">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2>🔒 يومياتي</h2>
+                <button class="btn-sm btn-danger" style="background: #eee; color: #333; box-shadow: none;" onclick="clearJournal()">مسح</button>
+            </div>
+            <div id="journal-list" class="card">
+                <p style="text-align: center; color: #999;">لا توجد دخلات.</p>
+            </div>
+        </div>
+
+        <!-- Profile (New Feature) -->
+        <div id="profile-screen" class="screen">
+            <div class="card" style="text-align: center;">
+                <div style="width: 80px; height: 80px; background: #eee; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">👤</div>
+                <h2 id="profile-username">اسم المستخدم</h2>
+                <p>عضو منذ اليوم</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <span class="stat-number" id="streak-count">0</span>
+                    <span class="stat-label">أيام متتالية</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number" id="entries-count">0</span>
+                    <span class="stat-label">إدخال يومي</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>الإعدادات</h3>
+                <button class="btn btn-danger btn-outline" style="margin-top: 10px;" onclick="logout()">تسجيل الخروج</button>
+            </div>
+        </div>
+
+        <!-- Emergency -->
+        <div id="emergency-screen" class="screen">
+            <div class="card" style="border: 2px solid #0088cc; background: #eaf6ff; text-align: center;">
+                <h2 style="color: #0088cc;">🆘 التواصل المباشر</h2>
+                <p>إذا كنت في حاجة للتحدث مع شخص فوراً:</p>
+                <a href="https://t.me/sting007" target="_blank" class="btn btn-telegram">تواصل عبر تيليگرام 🚀</a>
+            </div>
+            <div class="card emergency-card" style="border-color: var(--danger); background: #FFF0F0; text-align: center;">
+                <h3 style="color: var(--danger);">🚨 حالة طوارئ قصوى</h3>
+                <p>اتصل بالرقم المحلي للطوارئ:</p>
+                <h3 style="direction: ltr; margin: 10px 0;">911 / 123</h3>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation (5 Items) -->
+        <nav class="nav-bar">
+            <button class="nav-item active" onclick="switchTab('home-screen', this)"><span class="nav-icon">🏠</span><span>الرئيسية</span></button>
+            <button class="nav-item" onclick="switchTab('tools-screen', this)"><span class="nav-icon">🧘</span><span>أدوات</span></button>
+            <button class="nav-item" onclick="switchTab('community-screen', this)"><span class="nav-icon">🌍</span><span>مجتمع</span></button>
+            <button class="nav-item" onclick="switchTab('journal-screen', this)"><span class="nav-icon">📒</span><span>يوميات</span></button>
+            <button class="nav-item" onclick="switchTab('profile-screen', this)"><span class="nav-icon">👤</span><span>حسابي</span></button>
+        </nav>
+    </div>
+
+    <div id="toast" class="toast">رسالة تنبيه</div>
+
+    <script>
+        // --- Config ---
+        const quotes = [
+            "لا تحكم على نفسك بأخطاء الماضي، بل حكم على نفسك بما ستفعله اليوم لتصحيحها.",
+            "أنت لست وحدك، هناك دائماً من يهتم.",
+            "الشفاء ليس خطاً مستقيماً، بل هو رحلة مليئة بالتقلبات، وهذا طبيعي.",
+            "كن لطيفاً مع نفسك، فأنت تقاتل معركة لا يعرف عنها أحد.",
+            "كل يوم هو فرصة جديدة للبدء من جديد."
+        ];
+
+        // --- Auth Logic ---
+        let currentUser = null;
+
+        function toggleAuthMode() {
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            loginForm.style.display = loginForm.style.display === 'none' ? 'block' : 'none';
+            signupForm.style.display = signupForm.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function handleRegister() {
+            const user = document.getElementById('reg-user').value.trim();
+            const pass = document.getElementById('reg-pass').value.trim();
+            if (!user || !pass) { showToast("الرجاء ملء جميع الحقول"); return; }
+            const existingUsers = JSON.parse(localStorage.getItem('users') || '{}');
+            if (existingUsers[user]) { showToast("اسم المستخدم موجود مسبقاً"); return; }
+            
+            existingUsers[user] = { password: pass, journal: [], stats: { streak: 0, lastLogin: null, totalEntries: 0 } };
+            localStorage.setItem('users', JSON.stringify(existingUsers));
+            showToast("تم إنشاء الحساب! سجل دخولك الآن");
+            toggleAuthMode();
+        }
+
+        function handleLogin() {
+            const user = document.getElementById('login-user').value.trim();
+            const pass = document.getElementById('login-pass').value.trim();
+            const existingUsers = JSON.parse(localStorage.getItem('users') || '{}');
+            if (existingUsers[user] && existingUsers[user].password === pass) {
+                currentUser = user;
+                localStorage.setItem('currentUser', user);
+                checkStreakAndLogin();
+            } else {
+                showToast("بيانات الدخول غير صحيحة");
+            }
+        }
+
+        function checkStreakAndLogin() {
+            // Update Streak Logic
+            const allUsers = JSON.parse(localStorage.getItem('users') || '{}');
+            const today = new Date().toDateString();
+            const lastLogin = allUsers[currentUser].stats.lastLogin;
+            
+            if (lastLogin !== today) {
+                allUsers[currentUser].stats.streak += 1;
+                allUsers[currentUser].stats.lastLogin = today;
+                localStorage.setItem('users', JSON.stringify(allUsers));
+                showToast(`أهلاً بك مجدداً! يوم رقم ${allUsers[currentUser].stats.streak}`);
+            }
+            
+            document.getElementById('auth-screen').classList.remove('active');
+            setTimeout(() => {
+                document.getElementById('auth-screen').style.display = 'none';
+                document.getElementById('onboarding-screen').classList.add('active');
+                document.getElementById('welcome-msg').innerText = `مرحباً، ${currentUser}`;
+            }, 300);
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            location.reload();
+        }
+
+        // --- App Logic ---
+        let currentMood = '';
+        let isBreathing = false;
+
+        function selectMood(mood) {
+            currentMood = mood;
+            document.querySelectorAll('.mood-btn').forEach(btn => btn.classList.remove('selected'));
+            document.querySelector(`.mood-btn[data-mood="${mood}"]`).classList.add('selected');
+            document.getElementById('start-app-btn').disabled = false;
+        }
+
+        function finishOnboarding() {
+            if(!currentMood) return;
+            document.getElementById('onboarding-screen').classList.remove('active');
+            setTimeout(() => {
+                document.getElementById('onboarding-screen').style.display = 'none';
+                document.getElementById('app-container').style.display = 'flex';
+                updateGreeting();
+                loadJournal();
+                loadProfile();
+                loadDailyQuote();
+            }, 300);
+        }
+
+        function loadDailyQuote() {
+            const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
+            const quote = quotes[dayOfYear % quotes.length];
+            document.getElementById('daily-quote').innerText = `"${quote}"`;
+        }
+
+        function switchTab(screenId, btnElement) {
+            document.querySelectorAll('.screen').forEach(s => {
+                if(s.id !== 'auth-screen' && s.id !== 'onboarding-screen') s.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            btnElement.classList.add('active');
+        }
+
+        function updateGreeting() {
+            const greetings = {
+                'sad': 'أنا آسف لأنك حزين، لكنني هنا لأجلك.',
+                'anxious': 'خذ نفساً عميقاً، سنتجاوز هذا معاً.',
+                'neutral': 'أهلاً بك، كيف يمكنني مساعدتك؟',
+                'happy': 'يسعدني أنك مرتاح! دعنا نحافظ على هذا الشعور.'
+            };
+            document.getElementById('greeting').innerText = greetings[currentMood] || 'أهلاً بك';
+        }
+
+        function analyzeVent() {
+            const text = document.getElementById('vent-input').value;
+            if(text.trim().length < 2) { showToast("اكتب شيئاً أولاً"); return; }
+            
+            addToJournal(text, currentMood, "فضفضة");
+            
+            let response = {};
+            if (text.includes("حزين") || text.includes("بكي")) {
+                response = { title: "أنا أسمعك 🤝", text: "الحزن مشاعر طبيعية، ولا بأس أن تبكي." };
+            } else if (text.includes("فاشل")) {
+                response = { title: "أنت لست فاشلاً 💪", text: "الظروف صعبة أحياناً، لكن هذا لا يحد من قيمتك." };
+            } else {
+                response = { title: "شكراً لمشاركتك ❤️", text: "التحدث عما في خاطرك خطوة شجاعة." };
+            }
+
+            const respDiv = document.getElementById('ai-response');
+            respDiv.innerHTML = `<h4>${response.title}</h4><p>${response.text}</p>`;
+            respDiv.style.display = 'block';
+            document.getElementById('vent-input').value = '';
+        }
+
+        function addToJournal(text, mood, type) {
+            if(!currentUser) return;
+            const allUsers = JSON.parse(localStorage.getItem('users') || '{}');
+            if(!allUsers[currentUser]) return;
+
+            const entry = {
+                id: Date.now(), text, mood, type,
+                date: new Date().toLocaleDateString('ar-EG')
+            };
+            
+            allUsers[currentUser].journal.unshift(entry);
+            allUsers[currentUser].stats.totalEntries += 1; // Update stats
+            localStorage.setItem('users', JSON.stringify(allUsers));
+            loadJournal();
+            loadProfile(); // Update stats UI
+            showToast("تم الحفظ");
+        }
+
+        function loadJournal() {
+            if(!currentUser) return;
+            const allUsers = JSON.parse(localStorage.getItem('users') || '{}');
+            const entries = allUsers[currentUser]?.journal || [];
+            const list = document.getElementById('journal-list');
+            
+            if(entries.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #999;">لا توجد دخلات.</p>';
+                return;
+            }
+
+            list.innerHTML = '';
+            entries.forEach(e => {
+                const moodIcon = { 'sad': '😞', 'anxious': '😟', 'neutral': '😐', 'happy': '😊' }[e.mood] || '📝';
+                list.innerHTML += `
+                    <div style="border-bottom:1px solid #eee; padding:10px 0;">
+                        <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#999;">
+                            <span>${e.date}</span> <span>${moodIcon}</span>
+                        </div>
+                        <div>${e.text}</div>
+                    </div>`;
+            });
+        }
+
+        function loadProfile() {
+            if(!currentUser) return;
+            const allUsers = JSON.parse(localStorage.getItem('users') || '{}');
+            const stats = allUsers[currentUser]?.stats || { streak: 0, totalEntries: 0 };
+            
+            document.getElementById('profile-username').innerText = currentUser;
+            document.getElementById('streak-count').innerText = stats.streak;
+            document.getElementById('entries-count').innerText = stats.totalEntries;
+        }
+
+        function clearJournal() {
+            if(!confirm("مسح اليوميات؟")) return;
+            const allUsers = JSON.parse(localStorage.getItem('users') || '{}');
+            allUsers[currentUser].journal = [];
+            allUsers[currentUser].stats.totalEntries = 0; // Reset stats
+            localStorage.setItem('users', JSON.stringify(allUsers));
+            loadJournal();
+            loadProfile();
+        }
+
+        function saveGratitude() {
+            const val = document.getElementById('gratitude-input').value;
+            if(!val) return;
+            addToJournal("امتنان: " + val, "happy", "امتنان");
+            document.getElementById('gratitude-input').value = '';
+        }
+
+        function toggleBreathing() {
+            isBreathing = !isBreathing;
+            const circle = document.getElementById('breath-circle');
+            const text = document.getElementById('breath-text');
+            if(isBreathing) {
+                circle.style.animation = "breathe 8s infinite ease-in-out";
+                let runCycle = () => {
+                    if(!isBreathing) return;
+                    text.innerText = "شهيق...";
+                    setTimeout(() => { if(!isBreathing)return; text.innerText = "إمساك..."; }, 4000);
+                    setTimeout(() => { if(!isBreathing)return; text.innerText = "زفير..."; }, 8000);
+                };
+                runCycle();
+            } else {
+                circle.style.animation = "none";
+                text.innerText = "اضغط للبدء";
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // Initialize
+        const storedUser = localStorage.getItem('currentUser');
+        if (storedUser) {
+            currentUser = storedUser;
+            document.getElementById('auth-screen').classList.remove('active');
+            document.getElementById('auth-screen').style.display = 'none';
+            checkStreakAndLogin();
+        }
+    </script>
+</body>
+</html>
